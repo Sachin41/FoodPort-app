@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react'
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import PageLoader from './PageLoader';
 import { useDispatch, useSelector } from 'react-redux';
-import { clearCart } from '../slices/cartSlice';
+import { resetCart } from '../slices/cartSlice';
 import { addOrder } from "../slices/orderSlice";
 import { saveOrdersToStorage } from "../utils/orderStorage";
 
@@ -33,9 +34,14 @@ const OrderSummary = () => {
       );
       const allOrder = await fetchedData.json();
       console.log("OrderData:", allOrder);
-      const data = allOrder.orders.filter(o => o.phonePeTransactionId === orderId)
-      setOrderData(data[0]);
-      dispatch(clearCart());
+      // Only a paid order counts as placed; anything else is "not found".
+      const order = (allOrder.orders || []).find(
+        o => o.phonePeTransactionId === orderId && o.paymentStatus === "SUCCESS"
+      );
+      setOrderData(order ?? false);
+      // The backend empties the cart when the payment is verified;
+      // only the local copy needs resetting here.
+      if (order) dispatch(resetCart());
       // let value = cookie.split('=')[1];
       // value = decodeURIComponent(value)
       // const data = JSON.parse(decodeURIComponent(value));
@@ -57,6 +63,7 @@ const OrderSummary = () => {
 
     } catch (error) {
       console.error("data fetching failure:", error);
+      setOrderData(false);
     }
   }
   useEffect(() => {
@@ -73,6 +80,17 @@ const OrderSummary = () => {
     getOrder(orderId);
 
   }, [orderId, user?.email]);
+
+  // orderData: null = still loading, false = no paid order with this ID.
+  if (!orderId || orderData === false) {
+    return (
+      <div className='w-full flex flex-col gap-[10px] h-fit items-center justify-center py-10'>
+        <p className='text-[24px] text-gray-500 font-semibold'>We couldn't find a paid order with this ID.</p>
+        <Link to="/cart" className='text-[#273a6e] font-semibold underline'>Back to cart</Link>
+      </div>
+    );
+  }
+  if (orderData === null) return <PageLoader />;
 
   const orderAmount = Number(orderData?.amount || 0);
   return (

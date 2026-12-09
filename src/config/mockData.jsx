@@ -355,55 +355,7 @@ const restaurantList = [
       totalRatingsString: "100+",
       deliveryTime: 35,
     },
-  },
-    {
-    info: {
-      id: "108098",
-      name: "Ambur Star Briyani Since 1890",
-      cloudinaryImageId: "yktanq9i7yfjrixaghuj",
-      locality: "2nd Stage",
-      areaName: "BTM Layout",
-      costForTwo: "₹500 for two",
-      cuisines: ["Biryani", "Chettinad", "Andhra", "Beverages", "Seafood"],
-      avgRating: 4.3,
-      parentId: "21400",
-      avgRatingString: "4.3",
-      totalRatingsString: "10K+",
-      deliveryTime: 21,
-    },    
-  },
-     {
-    info: {
-      id: "108099",
-      name: "Ambur Star Briyani Since 1890",
-      cloudinaryImageId: "yktanq9i7yfjrixaghuj",
-      locality: "2nd Stage",
-      areaName: "BTM Layout",
-      costForTwo: "₹500 for two",
-      cuisines: ["Biryani", "Chettinad", "Andhra", "Beverages", "Seafood"],
-      avgRating: 4.3,
-      parentId: "21400",
-      avgRatingString: "4.3",
-      totalRatingsString: "10K+",
-      deliveryTime: 21,
-    },    
-  },
-     {
-    info: {
-      id: "108100",
-      name: "Ambur Star Briyani Since 1890",
-      cloudinaryImageId: "yktanq9i7yfjrixaghuj",
-      locality: "2nd Stage",
-      areaName: "BTM Layout",
-      costForTwo: "₹500 for two",
-      cuisines: ["Biryani", "Chettinad", "Andhra", "Beverages", "Seafood"],
-      avgRating: 4.3,
-      parentId: "21400",
-      avgRatingString: "4.3",
-      totalRatingsString: "10K+",
-      deliveryTime: 21,
-    },    
-  },
+  }
 ];
 
 export default restaurantList;

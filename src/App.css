@@ -298,3 +298,28 @@ body {
   margin-bottom: 30px;
 }
 
+/* Styles for very small phones */
+@media (max-width: 399px) {
+    .logo{
+    width: 50px;
+    height: 50px;
+  }
+  .nav-items>ul>li {
+  font-size: 0.7em;
+}
+.nav-items {
+    margin-right: 2%;
+}
+}
+@media (min-width: 400px) and (max-width: 480px) {
+  .logo{
+    width: 70px;
+    height: 70px;
+  }
+  .nav-items>ul>li {
+  font-size: 0.9em;
+}
+.nav-items {
+    margin-right: 0%;
+}
+}

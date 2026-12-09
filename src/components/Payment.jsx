@@ -1,35 +1,39 @@
-import React from 'react'
+import React, { useState } from 'react'
 import axios from 'axios'
-import { useNavigate } from 'react-router-dom'
 
-const Payment = ({ grandTotal, cartItems, checkoutAddress, user }) => {
-  // const navigate = useNavigate()
-  // const user = useSelector((store) => store.auth.user);
+// The server works out the amount, items and customer details from the
+// logged-in user's saved cart. grandTotal here is only for display.
+const Payment = ({ grandTotal, checkoutAddress }) => {
+  const [paying, setPaying] = useState(false);
+  const [error, setError] = useState('');
 
   const API_URL = import.meta.env.VITE_API_URL;
-  const data = {
-    userId: user._id,
-    name: user.name,
-    amount: grandTotal,
-    number: user.phone,
-    orderItems: cartItems,
-    address: checkoutAddress,
-    transactionId: 'T' + Date.now(),
-  }
 
   const handlePayment = async (e) => {
     e.preventDefault();
-    await axios.post(`${API_URL}/api/payment/order`, { ...data }).then(res => {
+    if (!checkoutAddress?._id) {
+      setError('Please select a delivery address.');
+      return;
+    }
 
-      console.log(res)
-      if (res.data && res.data.success === true) {
+    setPaying(true);
+    setError('');
+    try {
+      const res = await axios.post(
+        `${API_URL}/api/payment/order`,
+        { addressId: checkoutAddress._id },
+        { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
+      );
+      if (res.data?.success === true) {
         window.location.href = res.data.data.instrumentResponse.redirectInfo.url;
+        return;
       }
-    })
-      .catch(error => {
-        console.error(error);
-      });
-
+      setError('Payment could not be started. Please try again.');
+    } catch (err) {
+      console.error(err);
+      setError(err.response?.data?.message || 'Payment could not be started. Please try again.');
+    }
+    setPaying(false);
   }
 
   return (
@@ -44,11 +48,14 @@ const Payment = ({ grandTotal, cartItems, checkoutAddress, user }) => {
         <span className="font-bold">₹{grandTotal}</span>
       </div>
 
+      {error && <p className="text-red-600 text-sm mb-3">{error}</p>}
+
       <button
         onClick={handlePayment}
-        className="w-full !bg-green-600 !hover:bg-green-700 text-white py-2 rounded-lg transition"
+        disabled={paying}
+        className="w-full !bg-green-600 !hover:bg-green-700 text-white py-2 rounded-lg transition disabled:opacity-60"
       >
-        Pay Now
+        {paying ? 'Redirecting…' : 'Pay Now'}
       </button>
     </div>
   );

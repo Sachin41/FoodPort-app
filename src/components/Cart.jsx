@@ -12,9 +12,8 @@ import Payment from './Payment';
 const Cart = () => {
   const [checkoutSection, setCheckoutSection] = useState("address");
   const [checkoutAddress, setCheckoutAddress] = useState(null);
-  const { cartItems, loading } = useSelector((state) => state.cart);
+  const { cartItems } = useSelector((state) => state.cart);
   const dispatch = useDispatch();
-  const user = useSelector((store) => store.auth.user);
   const restaurantId = cartItems?.[0]?.restaurantId;
   const restaurantName = cartItems?.[0]?.restaurantName;
 
@@ -26,9 +25,10 @@ const Cart = () => {
     dispatch(clearCart());
   }
 
+  // AddressList calls this with the default address on load (undefined when
+  // the user has none) and again whenever the user picks another one.
   const addressSelection = (address) => {
-    console.log("address", address);
-    setCheckoutAddress(address);
+    setCheckoutAddress(address ?? null);
   }
   const total = cartItems.length && cartItems?.reduce((total, item) => total + item.price * item.quantity, 0);
   console.log(total);
@@ -82,7 +82,7 @@ const Cart = () => {
           {checkoutSection === "payment" && <div className="payment-sec w-full bg-white rounded-md mt-4 p-4">
             <p className="text-gray-600 text-[30px] font-semibold pb-4">Choose payment method</p>
             {/* <p className='text-gray-600 text-[20px] font-semibold'>To Pay: ₹{grandTotal}</p> */}
-            <Payment grandTotal={grandTotal} cartItems={cartItems} checkoutAddress={checkoutAddress} user={user} />
+            <Payment grandTotal={grandTotal} checkoutAddress={checkoutAddress} />
             <div className="py-4 flex gap-4 mt-4 justify-start">
               <button className='!bg-[orange] !border-none text-white flex justify-center items-center gap-2 font-bold
                  !py-2 !px-4 rounded-lg cursor-pointer !hover:bg-[green]' onClick={() => setCheckoutSection("address")}>

@@ -7,9 +7,7 @@ import { addItemToCart, removeItemFromCart, clearCart } from '../slices/cartSlic
 const RestaurantMenuItemList = ({ restInfo, items }) => {
     const user = useSelector((state) => state.auth.user);
     let { cartItems, loading } = useSelector((state) => state.cart);
-    const isAuthenticated = useSelector(
-        (store) => store.auth.isAuthenticated
-    );
+
     const { restId, restName } = restInfo;
     const dispatch = useDispatch();
 
@@ -22,46 +20,59 @@ const RestaurantMenuItemList = ({ restInfo, items }) => {
     }, [dispatch, user])
 
 
-    const checkCart = (cartItems, restId, restName) => {
+const checkCart = async (cartItems, restId, restName) => {
+    if (cartItems.length > 0) {
+        const restaurantId = cartItems[0]?.restaurantId;
 
-        if (cartItems.length) {
-            const restaurantId = cartItems?.[0]?.restaurantId;
-            if (restId !== restaurantId) {
-                if (confirm(`Your cart contain dishesh from another restaurant. Do you want to discard selection and add dishesh from ${restName} - ${restaurantId} restaurant`)) {
-                    dispatch(clearCart());
-                    return true;
-                } else return false;
-            }
+        if (String(restId) !== String(restaurantId)) {
+            const confirmed = window.confirm(
+                `Your cart contains dishes from another restaurant.
+                Do you want to discard them and add dishes from ${restName}?`
+            );
+
+            if (!confirmed) return false;
+
+            // Wait until the backend successfully clears the cart
+            await dispatch(clearCart()).unwrap();
         }
-        return true;
     }
+
+    return true;
+};
 
     const handleRemoveFromCart = (itemId) => {
         dispatch(removeItemFromCart(itemId))
     }
-    const handleAddToCart = async (item) => {
-        console.log("add to cart clicked");
-        if (!user) {
-            alert("Login required");
-            return;
-        }
+const handleAddToCart = async (item) => {
+    if (!user) {
+        alert("Login required");
+        return;
+    }
+
+    try {
         const proceed = await checkCart(cartItems, restId, restName);
 
-        return proceed ?
-            dispatch(
-                addItemToCart({
-                    restaurantName: restName,
-                    restaurantId: item.restaurantId ? item.restaurantId : item.id.split("_")[0],
-                    menuItemId: item.id ? item.id : item.menuItemId,
-                    name: item.name,
-                    image: "...",
-                    category: item.category,
-                    description: item.description,
-                    price: item?.price,
-                    quantity: 1
-                })
-            ) : false;
+        if (!proceed) return;
+
+        await dispatch(
+            addItemToCart({
+                restaurantName: restName,
+                restaurantId: restId,
+                menuItemId: item.id || item.menuItemId,
+                name: item.name,
+                image: "...",
+                category: item.category,
+                description: item.description,
+                price: item.price,
+                quantity: 1
+            })
+        ).unwrap();
+
+    } catch (error) {
+        console.error("Add to cart failed:", error);
+        alert(error || "Unable to update cart. Please try again.");
     }
+};
 
     return (
         <div>
